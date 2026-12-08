@@ -12,7 +12,7 @@ from app.models.availability import AvailabilityRequestCreate, \
     AvailabilityRequest, AvailabilitySubmission, AvailabilityDay, \
         AvailabilitySubmissionUpdate
 from app.models.user import User
-from api.v1.helpers import _require_manager_permission, _require_membership, \
+from app.api.v1.helpers import _require_manager_permission, _require_membership, \
     _availability_by_employee_in_range, _get_monthly_request_or_404
 
 
@@ -385,18 +385,18 @@ def get_availability_by_day(
 # ------------------------ Get Availability by.. API endpoints -----------------------
 
 
-@router.get('/restaurants/{reataurand_id}/availability/by-mont')
+@router.get('/restaurants/{restaurant_id}/availability/by-month')
 def get_availability_by_month(
     *,
     restaurant_id: UUID,
     year: int,
     month: int,
-    sesssion: Session = Depends(get_session),
-    current_user: Session = Depends(get_current_user)
+    session: Session = Depends(get_session),
+    current_user: User = Depends(get_current_user)
 ) -> dict:
     # Auth: owner or manager only
     membership = _require_membership(
-        session=sesssion,
+        session=session,
         restaurant_id=restaurant_id,
         user_id=current_user.id
     )
@@ -410,15 +410,19 @@ def get_availability_by_month(
             detail='month must be between 1 and 12'
         )
 
-    start_date_local = date(yers, month, 1)
+    start_date_local = date(year, month, 1)
     last_day = calendar.monthrange(year, month)[1]
     end_date_local = date(year, month, last_day)
 
-    req = _get_monthly_request_or_404()
+    req = _get_monthly_request_or_404(
+        session=session,
+        restaurant_id=restaurant_id,
+        year=year,
+        month=month
+    )
 
     results = _availability_by_employee_in_range(
-        sesssion=session,
-        restaurant_id=restaurant_id,
+        session=session,
         req=req,
         start_date_local=start_date_local,
         end_date_local=end_date_local

@@ -1,11 +1,12 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from fastapi import HTTPException, status
-from sqlmodel import Session
+from sqlmodel import Session, select
 from uuid import UUID
 
 
 from app.models.availability import AvailabilityDay, AvailabilityRequest, \
      AvailabilitySubmission
+from app.models.restaurant import RestaurantMembership, RestaurantRole
 from app.models.user import User
 
 
@@ -74,7 +75,7 @@ def _get_monthly_request_or_404(
     return req
 
 
-def _availability_by_employee_in_rnage(
+def _availability_by_employee_in_range(
     *,
     session: Session,
     req: AvailabilityRequest,
