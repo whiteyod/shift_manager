@@ -25,12 +25,10 @@ You need Docker and Poetry.
 docker compose up -d
 ```
 
-2. Create `backend/.env` with your own values:
+2. Copy the example settings and set your own `JWT_SECRET`:
 
-```
-DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/shiftplanner
-JWT_SECRET=change-me-to-a-long-random-string
-CORS_ORIGINS=http://localhost:5173
+```bash
+cp backend/.env.example backend/.env
 ```
 
 3. Install the backend, run the migrations and start the API:
